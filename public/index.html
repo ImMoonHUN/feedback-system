@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Értékelés / Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --surface-color: #1a1a1a;
+            --text-color: #f2f2f2;
+            --accent-color: #c9a265;
+            --accent-hover: #b08d55;
+            --border-color: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: #888;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .lang-btn.active, .lang-btn:hover {
+            color: var(--accent-color);
+        }
+
+        .container {
+            background-color: var(--surface-color);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-top: 0;
+            font-weight: 300;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        /* Nézetek */
+        #rating-view { display: block; }
+        #positive-view, #negative-view, #success-view { display: none; }
+
+        /* Csillagok */
+        .stars-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .star {
+            font-size: 40px;
+            color: #444;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #aaa;
+            border: 1px solid #555;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        textarea {
+            width: 100%;
+            background-color: #111;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px;
+            border-radius: 6px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lang-switch">
+        <button class="lang-btn active" id="btn-hu" onclick="setLang('hu')">HUN</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">ENG</button>
+    </div>
+
+    <div class="container">
+        
+        <!-- 1. Fő nézet: Csillagos értékelés -->
+        <div id="rating-view">
+            <h1 data-hu="Hány csillagra értékelne minket?" data-en="How many stars would you rate us?">Hány csillagra értékelne minket?</h1>
+            <p data-hu="Kérjük, kattintson a megfelelő számú csillagra." data-en="Please click on the appropriate number of stars.">Kérjük, kattintson a megfelelő számú csillagra.</p>
+            
+            <div class="stars-container">
+                <div class="star" data-value="1" onclick="handleRating(1)">★</div>
+                <div class="star" data-value="2" onclick="handleRating(2)">★</div>
+                <div class="star" data-value="3" onclick="handleRating(3)">★</div>
+                <div class="star" data-value="4" onclick="handleRating(4)">★</div>
+                <div class="star" data-value="5" onclick="handleRating(5)">★</div>
+            </div>
+        </div>
+
+        <!-- 4 vagy 5 csillag esetén -->
+        <div id="positive-view">
+            <h1 data-hu="Köszönjük értékelését!" data-en="Thank You for Your Rating!">Köszönjük értékelését!</h1>
+            <p data-hu="Örülünk, hogy elégedett volt szolgáltatásunkkal. Nagyon sokat jelentene számunkra, ha megosztaná tapasztalatait a Google Maps oldalunkon is." 
+               data-en="We are thrilled that you enjoyed our services. It would mean the world to us if you could share your experience on our Google Maps page.">
+               Örülünk, hogy elégedett volt szolgáltatásunkkal. Nagyon sokat jelentene számunkra, ha megosztaná tapasztalatait a Google Maps oldalunkon is.
+            </p>
+            <div style="margin-top: 20px;">
+                <a href="https://maps.google.com" target="_blank" class="btn" data-hu="Értékelés a Google Maps-en" data-en="Review on Google Maps">Értékelés a Google Maps-en</a>
+                <button class="btn btn-secondary" onclick="goBack()" data-hu="Vissza" data-en="Back">Vissza</button>
+            </div>
+        </div>
+
+        <!-- 1, 2 vagy 3 csillag esetén -->
+        <div id="negative-view">
+            <h1 data-hu="Sajnáljuk, hogy csalódást okoztunk" data-en="We apologize for letting you down">Sajnáljuk, hogy csalódást okoztunk</h1>
+            <p data-hu="Célunk a folyamatos fejlődés. Kérjük, írja meg nekünk, mivel volt elégedetlen, hogy a jövőben javíthassunk rajta."
+               data-en="Our goal is continuous improvement. Please let us know what you were dissatisfied with so we can improve in the future.">
+               Célunk a folyamatos fejlődés. Kérjük, írja meg nekünk, mivel volt elégedetlen, hogy a jövőben javíthassunk rajta.
+            </p>
+            <div class="form-group">
+                <label for="complaint-text" data-hu="Miben hibáztunk? Kérjük, fejtse ki:" data-en="What went wrong? Please explain:">Miben hibáztunk? Kérjük, fejtse ki:</label>
+                <textarea id="complaint-text" placeholder="..." required></textarea>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn" onclick="submitComplaint()" data-hu="Visszajelzés küldése" data-en="Submit Feedback">Visszajelzés küldése</button>
+                <button class="btn btn-secondary" onclick="goBack()" data-hu="Vissza" data-en="Back">Vissza</button>
+            </div>
+        </div>
+
+        <!-- Sikeres küldés -->
+        <div id="success-view">
+            <h1 data-hu="Köszönjük az őszinteségét" data-en="Thank you for your honesty">Köszönjük az őszinteségét</h1>
+            <p data-hu="Panaszát rögzítettük és a vezetőség hamarosan kivizsgálja az esetet." data-en="Your feedback has been recorded and our management will review the case shortly.">Panaszát rögzítettük és a vezetőség hamarosan kivizsgálja az esetet.</p>
+        </div>
+    </div>
+
+    <script>
+        // Nyelvkezelés
+        let currentLang = 'hu';
+        let selectedStars = 0;
+        
+        function setLang(lang) {
+            currentLang = lang;
+            document.getElementById('btn-hu').classList.toggle('active', lang === 'hu');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            
+            const elements = document.querySelectorAll('[data-hu]');
+            elements.forEach(el => {
+                el.innerText = el.getAttribute(`data-${lang}`);
+            });
+        }
+
+        // Csillag hover effektek JS-ből a pontosság érdekében
+        const starsElements = document.querySelectorAll('.star');
+        starsElements.forEach(star => {
+            star.addEventListener('mouseenter', () => {
+                const value = parseInt(star.getAttribute('data-value'));
+                starsElements.forEach(s => {
+                    if (parseInt(s.getAttribute('data-value')) <= value) {
+                        s.style.color = 'var(--accent-color)';
+                    } else {
+                        s.style.color = '#444';
+                    }
+                });
+            });
+            star.addEventListener('mouseleave', () => {
+                starsElements.forEach(s => s.style.color = '#444');
+            });
+        });
+
+        // Értékelés logikája
+        function handleRating(stars) {
+            selectedStars = stars;
+            
+            // Fő nézet elrejtése
+            document.getElementById('rating-view').style.display = 'none';
+
+            if (stars >= 4) {
+                // Pozitív visszajelzés - Google Maps
+                document.getElementById('positive-view').style.display = 'block';
+            } else {
+                // Negatív visszajelzés - Űrlap
+                document.getElementById('negative-view').style.display = 'block';
+            }
+        }
+
+        // Visszalépés a főoldalra
+        function goBack() {
+            document.getElementById('positive-view').style.display = 'none';
+            document.getElementById('negative-view').style.display = 'none';
+            document.getElementById('rating-view').style.display = 'block';
+            selectedStars = 0;
+            // Opcionális: visszaállíthatjuk a csillagok színét is
+            document.querySelectorAll('.star').forEach(s => s.style.color = '#444');
+        }
+
+        // Panasz beküldése
+        async function submitComplaint() {
+            const message = document.getElementById('complaint-text').value;
+            if (!message.trim()) {
+                alert(currentLang === 'hu' ? 'Kérjük, írjon be szöveget!' : 'Please enter your feedback!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/complaint', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: 'Névtelen Látogató', // Itt a weboldalon nem kértük be a nevet külön
+                        stars: selectedStars,
+                        message: message
+                    })
+                });
+
+                if (response.ok) {
+                    document.getElementById('negative-view').style.display = 'none';
+                    document.getElementById('success-view').style.display = 'block';
+                } else {
+                    alert(currentLang === 'hu' ? 'Hiba történt a küldés során.' : 'An error occurred during submission.');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                alert(currentLang === 'hu' ? 'Hálózati hiba történt.' : 'A network error occurred.');
+            }
+        }
+    </script>
+</body>
+</html>
